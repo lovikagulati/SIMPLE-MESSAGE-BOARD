@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Simple Message Board</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Simple Message Board</h1>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="post.html">Post a Message</a>
+      </nav>
+    </header>
+
+    <main>
+      <h2>All Messages</h2>
+      <div id="messages-container">
+        <!-- Messages will appear here -->
+      </div>
+    </main>
+
+    <script>
+      // When the page loads, fetch messages from the server
+      document.addEventListener("DOMContentLoaded", () => {
+        fetch("/api/messages")
+          .then((response) => response.json())
+          .then((messages) => {
+            const container = document.getElementById("messages-container");
+
+            if (messages.length === 0) {
+              container.innerHTML = "<p>No messages yet. Be the first!</p>";
+              return;
+            }
+
+            // Show newest first
+            messages.reverse().forEach((msg) => {
+              const div = document.createElement("div");
+              div.className = "message";
+
+              const date = new Date(msg.createdAt);
+
+              div.innerHTML = `
+                <p class="message-text">${msg.text}</p>
+                <p class="message-meta">
+                  — <strong>${msg.name}</strong>
+                  <span>${date.toLocaleString()}</span>
+                </p>
+              `;
+              container.appendChild(div);
+            });
+          })
+          .catch((err) => {
+            console.error(err);
+            document.getElementById("messages-container").innerHTML =
+              "<p>Failed to load messages.</p>";
+          });
+      });
+    </script>
+  </body>
+</html>

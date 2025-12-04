@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Post a Message</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Simple Message Board</h1>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="post.html">Post a Message</a>
+      </nav>
+    </header>
+
+    <main>
+      <h2>Post a Message</h2>
+
+      <form id="message-form">
+        <label>
+          Your Name:
+          <input type="text" id="name" required />
+        </label>
+
+        <label>
+          Your Message:
+          <textarea id="text" rows="4" required></textarea>
+        </label>
+
+        <button type="submit">Submit</button>
+        <p id="status"></p>
+      </form>
+    </main>
+
+    <script>
+      const form = document.getElementById("message-form");
+      const statusEl = document.getElementById("status");
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault(); // stop normal form submit
+
+        const name = document.getElementById("name").value.trim();
+        const text = document.getElementById("text").value.trim();
+
+        if (!name || !text) {
+          statusEl.textContent = "Please fill in both fields.";
+          return;
+        }
+
+        // Send data to server
+        fetch("/api/messages", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name, text }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            statusEl.textContent = "Message posted! Redirecting to Home...";
+            // After 1 second, go back to Home page
+            setTimeout(() => {
+              window.location.href = "index.html";
+            }, 1000);
+          })
+          .catch((err) => {
+            console.error(err);
+            statusEl.textContent = "Error posting message.";
+          });
+      });
+    </script>
+  </body>
+</html>
